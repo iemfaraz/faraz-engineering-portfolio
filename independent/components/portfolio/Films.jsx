@@ -20,7 +20,14 @@ export default function Films() {
 
         <div className="mt-14 grid gap-8 lg:grid-cols-12">
           <Reveal className="lg:col-span-7">
-            <div className="border border-border bg-card">
+            <div className="surface-card overflow-hidden">
+              <div className="flex items-center justify-between border-b border-border bg-secondary/45 px-5 py-3">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true" />
+                  <span className="micro">{films.introLabel}</span>
+                </div>
+                <span className="font-mono text-[9.5px] uppercase tracking-[0.16em] text-muted-foreground">16:9</span>
+              </div>
               {introVideo ? (
                 <video
                   className="aspect-video w-full bg-black"
@@ -35,15 +42,14 @@ export default function Films() {
                 </div>
               )}
               <div className="border-t border-border p-6">
-                <div className="micro">{films.introLabel}</div>
-                <h3 className="mt-3 font-display text-lg font-semibold leading-snug">{films.introTitle}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{films.introBody}</p>
+                <h3 className="font-display text-lg font-semibold leading-snug md:text-xl">{films.introTitle}</h3>
+                <p className="mt-2.5 text-[15px] leading-relaxed text-muted-foreground">{films.introBody}</p>
               </div>
             </div>
           </Reveal>
 
           {first ? (
-            <Reveal delay={120} className="lg:col-span-5">
+            <Reveal delay={110} className="lg:col-span-5">
               <ProjectVideoCard
                 project={first}
                 media={projectVideos[first.slug]}
@@ -52,34 +58,38 @@ export default function Films() {
               />
             </Reveal>
           ) : (
-            <Reveal delay={120} className="lg:col-span-5">
-            <div className="flex h-full flex-col border border-border bg-card">
-              <div className="flex items-center justify-center border-b border-border bg-background p-8">
-                <ProjectPlate category="light" label="SIM · PADEL HALL" className="h-auto w-full max-w-[190px] text-foreground/70" />
+            <Reveal delay={110} className="lg:col-span-5">
+              <div className="surface-card flex h-full flex-col overflow-hidden">
+                <div className="flex items-center justify-center border-b border-border bg-background p-8">
+                  <ProjectPlate
+                    category="light"
+                    label="SIM · PADEL HALL"
+                    className="h-auto w-full max-w-[190px] text-foreground/70"
+                  />
+                </div>
+                <div className="flex flex-1 flex-col p-6">
+                  <div className="micro">{films.clipLabel}</div>
+                  <h3 className="mt-3 font-display text-lg font-semibold leading-snug">{films.clipTitle}</h3>
+                  <p className="mt-2.5 text-[15px] leading-relaxed text-muted-foreground">{films.clipBody}</p>
+                  <a
+                    href="https://www.linkedin.com/in/faraz-nawaz-409294269/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-auto inline-flex items-center gap-2 pt-6 font-mono text-[10px] uppercase tracking-[0.16em] text-primary hover:underline"
+                  >
+                    <span>{films.clipNote}</span>
+                    <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
+                  </a>
+                </div>
               </div>
-              <div className="flex flex-1 flex-col p-6">
-                <div className="micro">{films.clipLabel}</div>
-                <h3 className="mt-3 font-display text-lg font-semibold leading-snug">{films.clipTitle}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{films.clipBody}</p>
-                <a
-                  href="https://www.linkedin.com/in/faraz-nawaz-409294269/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-auto inline-flex items-center gap-2 pt-6 font-mono text-[10px] uppercase tracking-[0.16em] text-primary"
-                >
-                  {films.clipNote}
-                  <ArrowUpRight className="h-3 w-3 rtl:-scale-x-100" />
-                </a>
-              </div>
-            </div>
             </Reveal>
           )}
         </div>
 
         {videos.length > 1 ? (
           <div className="mt-8 grid gap-8 md:grid-cols-2">
-            {videos.slice(1).map((project) => (
-              <Reveal key={project.slug}>
+            {videos.slice(1).map((project, idx) => (
+              <Reveal key={project.slug} delay={idx * 80}>
                 <ProjectVideoCard
                   project={project}
                   media={projectVideos[project.slug]}

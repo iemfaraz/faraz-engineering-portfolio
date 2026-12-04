@@ -19,6 +19,6 @@ export default defineConfig({base,server:{allowedHosts:['terminal.local']},publi
  {find:'@/lib/router-compat',replacement:local('router.jsx')},
  {find:'@',replacement:root},
  {find:'lucide-react',replacement:require.resolve('lucide-react').replace('dist/cjs/lucide-react.js','dist/esm/lucide-react.mjs')},
- ...['clsx','tailwind-merge','sonner','zod'].map(name=>({find:name,replacement:fileURLToPath(import.meta.resolve(name))})),
+ ...['clsx','tailwind-merge','sonner','zod','framer-motion','lenis'].map(name=>({find:name,replacement:fileURLToPath(import.meta.resolve(name))})),
  ]},
 });
