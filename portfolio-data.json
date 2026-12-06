@@ -284,7 +284,7 @@
     {
       "kind": "project_video",
       "title": "Padel Hall Lighting Design",
-      "url": "https://iemfaraz.github.io/faraz-engineering-portfolio/uploads/5f19b1f2-93ad-4018-a80a-0f1db4f1461f.mp4",
+      "url": "https://iemfaraz.github.io/faraz-engineering-portfolio/uploads/6bb68d03-4b2e-4ff1-a598-39ea378b4a0b.mp4",
       "slug": "padel-hall-lighting",
       "order": 9,
       "id": "b182eef3-11ab-45d7-9df6-9b75aaf26144",
@@ -582,6 +582,14 @@
       "mime": "video/mp4",
       "size": 10578850,
       "created_at": "2026-12-06T17:49:50.514Z"
+    },
+    {
+      "id": "6bb68d03-4b2e-4ff1-a598-39ea378b4a0b.mp4",
+      "path": "uploads/6bb68d03-4b2e-4ff1-a598-39ea378b4a0b.mp4",
+      "name": "Padel_Hall_Court_Project_Video.mp4",
+      "mime": "video/mp4",
+      "size": 10578850,
+      "created_at": "2026-12-06T17:50:52.208Z"
     }
   ],
   "translation": {
