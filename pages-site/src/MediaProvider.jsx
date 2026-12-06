@@ -14,5 +14,5 @@ export function useMedia(){
  const arabic=find('cv_ar');
  const version=(snapshot?.records||[]).find(r=>r.entity==='CvVersion');
  const cvAr=arabic&&!(stale&&arabic.id===translation.cv_media_id)?arabic:version&&!(stale&&version.id===translation.cv_version_id)?version:null;
- return {refreshMedia:async()=>{},introVideo:find('intro_video')||(snapshot?.initialized?null:{url:base+'assets/Faraz_Nawaz_Intro_Video.mp4',title:'Meet Faraz Nawaz'}),sheetCover:find('drawing_cover'),drawings:media.filter(r=>r.kind==='drawing'),projectCovers:map('project_cover'),projectVideos:map('project_video'),projectFiles:media.filter(r=>r.kind==='project_file'),profilePhoto:find('profile_photo'),cv,cvAr};
+ return {refreshMedia:async()=>{},introVideo:find('intro_video')||(snapshot?.initialized?null:{url:base+'assets/Faraz_Nawaz_Intro_Video.mp4',title:'Meet Faraz Nawaz'}),sheetCover:find('drawing_cover'),drawings:media.filter(r=>r.kind==='drawing'),projectCovers:map('project_cover'),projectVideos:map('project_video'),projectFiles:media.filter(r=>r.kind==='project_file'),projectDrawings:media.filter(r=>r.kind==='project_drawing'&&r.slug).sort((a,b)=>(a.order||0)-(b.order||0)),profilePhoto:find('profile_photo'),cv,cvAr};
 }

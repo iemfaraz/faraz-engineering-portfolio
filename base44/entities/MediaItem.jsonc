@@ -11,6 +11,7 @@
         "drawing_cover",
         "project_cover",
         "project_video",
+        "project_drawing",
         "cv"
       ],
       "default": "drawing",
@@ -18,7 +19,7 @@
     },
     "slug": {
       "type": "string",
-      "description": "Project slug this file belongs to (project covers and videos)"
+      "description": "Project slug this file belongs to (project covers, videos and drawings)"
     },
     "title": {
       "type": "string",

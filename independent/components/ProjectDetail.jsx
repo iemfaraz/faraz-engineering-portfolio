@@ -7,6 +7,7 @@ import Contact from "@/components/portfolio/Contact";
 import Reveal from "@/components/portfolio/Reveal";
 import ProjectPlate from "@/components/portfolio/ProjectPlate";
 import ProjectVideoCard from "@/components/portfolio/ProjectVideoCard";
+import DrawingsGallery from "@/components/portfolio/DrawingsGallery";
 import { useLang } from "@/components/portfolio/LanguageProvider";
 import { useMedia } from "@/components/portfolio/MediaProvider";
 import { useProjects } from "@/components/portfolio/ProjectsProvider";
@@ -16,7 +17,7 @@ const EASE = [0.16, 1, 0.3, 1];
 
 export default function ProjectDetail({ slug }) {
   const { c, isRtl } = useLang();
-  const { projectCovers, projectVideos, projectFiles = [] } = useMedia();
+  const { projectCovers, projectVideos, projectFiles = [], projectDrawings = [] } = useMedia();
   const items = useProjects().items;
   const index = items.findIndex((item) => item.slug === slug);
   const project = items[index];
@@ -48,6 +49,7 @@ export default function ProjectDetail({ slug }) {
     [facts.standards, project.standards.join(" · ")],
   ];
   const files = projectFiles.filter((f) => f.slug === slug);
+  const drawings = projectDrawings.filter((d) => d.slug === slug);
 
   return (
     <>
@@ -83,6 +85,13 @@ export default function ProjectDetail({ slug }) {
                     </span>
                   ))}
                 </div>
+                <DrawingsGallery
+                  items={drawings}
+                  label={isRtl ? "المخططات" : "Drawings"}
+                  openLabel={isRtl ? "فتح" : "Open"}
+                  closeLabel={isRtl ? "إغلاق" : "Close"}
+                  isRtl={isRtl}
+                />
               </motion.div>
 
               <motion.div

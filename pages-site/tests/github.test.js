@@ -10,6 +10,18 @@ test('reject unsafe links, duplicate project slugs and attached file removal',()
  assert.throws(()=>applyOperations(snapshot,[{type:'create',kind:'MediaItem',id:'new',data:{kind:'cv',url:'javascript:alert(1)'}}]));
  assert.throws(()=>applyOperations(snapshot,[{type:'removeFile',id:snapshot.files[0].id}]));
 });
+test('project drawings attach to a project, keep their order and queue translation',()=>{
+ const url=PUBLIC_ORIGIN+'uploads/'+'0'.repeat(8)+'-0000-0000-0000-'+'0'.repeat(12)+'.png';
+ const base={...snapshot,translation:{status:'complete'}};
+ const next=applyOperations(base,[
+  {type:'create',kind:'MediaItem',id:'d1',data:{kind:'project_drawing',slug:'commercial-court',title:'Ground floor power',url,order:0}},
+  {type:'create',kind:'MediaItem',id:'d2',data:{kind:'project_drawing',slug:'commercial-court',title:'Panel schedule',url,order:1}},
+ ]);
+ const drawings=next.records.filter(r=>r.kind==='project_drawing');
+ assert.deepEqual(drawings.map(r=>[r.slug,r.order]),[['commercial-court',0],['commercial-court',1]]);
+ assert.equal(next.translation.status,'queued');
+ assert.throws(()=>applyOperations(base,[{type:'create',kind:'MediaItem',id:'d3',data:{kind:'project_drawing',slug:'commercial-court',title:'Bad',url:'javascript:alert(1)'}}]));
+});
 test('reject private pending recommendations',()=>assert.throws(()=>applyOperations(snapshot,[{type:'create',kind:'Recommendation',id:'new',data:{name:'Example',message:'A recommendation for testing only',status:'pending'}}])));
 test('English edits queue translation while Arabic corrections do not',()=>{
  const project=snapshot.records.find(r=>r.entity==='Project');
