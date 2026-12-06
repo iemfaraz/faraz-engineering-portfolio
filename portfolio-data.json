@@ -609,12 +609,12 @@
     }
   ],
   "translation": {
-    "status": "queued",
+    "status": "complete",
     "engine": "Argos Translate en-ar (local neural model)",
     "cv_source_url": "https://iemfaraz.github.io/faraz-engineering-portfolio/uploads/76a9d33f-1143-4c6e-adb7-f18edf69bd91.pdf",
     "cv_media_id": "ba0bf72e-b5c4-5fda-ac69-0073caec951e",
     "cv_version_id": "0f1dbe61-6c50-5739-a346-fcfa06e1daac",
-    "updated_at": "2026-12-06T17:26:06.376934+00:00",
+    "updated_at": "2026-12-06T17:55:27.263601+00:00",
     "requested_at": "2026-12-06T17:53:39.519Z"
   },
   "localization": {
@@ -742,16 +742,16 @@
           "title": "Al-qaa housing project, qunfudhah",
           "note": ""
         },
-        "b182eef3-11ab-45d7-9df6-9b75aaf26144": {
-          "title": "قاعة الطعام تصميم الإنارة",
-          "note": ""
-        },
         "7f9efdd3-b43c-4547-9b17-b20147d58cfb": {
           "title": "قاعة الطعام تصميم الإنارة",
           "note": ""
         },
         "b232fe9a-a22c-4906-95f0-52f0328ec87b": {
           "title": "السيرة الذاتية بالإنجليزية",
+          "note": ""
+        },
+        "356c617b-768f-4dba-b47c-56b9b091b5f6": {
+          "title": "قاعة الطعام تصميم الإنارة",
           "note": ""
         }
       },
