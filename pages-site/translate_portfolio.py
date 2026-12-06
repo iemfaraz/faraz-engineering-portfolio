@@ -260,7 +260,7 @@ def translate_snapshot(snapshot, state, root, engine, extract=extract_cv, render
             elif field == 'title' and re.search(r'\.(pdf|mp4|webm|jpg|jpeg|png|webp)$', source, re.I):
                 value = {'intro_video': 'الفيديو التعريفي', 'project_video': 'فيديو المشروع',
                          'cv': 'السيرة الذاتية بالإنجليزية', 'cv_ar': 'السيرة الذاتية بالعربية',
-                         'profile_photo': 'الصورة الشخصية', 'project_cover': 'صورة المشروع'}.get(row.get('kind'), 'ملف مرفق')
+                         'profile_photo': 'الصورة الشخصية', 'project_cover': 'صورة المشروع', 'project_drawing': 'مخطط المشروع'}.get(row.get('kind'), 'ملف مرفق')
             else:
                 value = translated(source, engine)
             target[field] = value

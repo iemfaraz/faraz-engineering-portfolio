@@ -6,11 +6,12 @@ import ProjectsManager from './admin/ProjectsManager';
 import ProjectCoversManager from './admin/ProjectCoversManager';
 import ProjectVideosManager from './admin/ProjectVideosManager';
 import DrawingsManager from './admin/DrawingsManager';
+import ProjectDrawingsManager from './admin/ProjectDrawingsManager';
 import CvManager from './admin/CvManager';
 import SectionEditor from './admin/SectionEditor';
 import FilesManager from './admin/FilesManager';
 import RecommendationsManager from './admin/RecommendationsManager';
-const TABS=[['intro','Intro video',VideoManager],['projects','Projects',ProjectsManager],['covers','Project covers',ProjectCoversManager],['videos','Project videos',ProjectVideosManager],['drawings','Drawings',DrawingsManager],['cv','CV & profile photo',CvManager],['sections','Section details',SectionEditor],['files','Project files',FilesManager],['recommendations','Recommendations',RecommendationsManager]];
+const TABS=[['intro','Intro video',VideoManager],['projects','Projects',ProjectsManager],['covers','Project covers',ProjectCoversManager],['videos','Project videos',ProjectVideosManager],['drawings','Drawings',DrawingsManager],['project-drawings','Project drawings',ProjectDrawingsManager],['cv','CV & profile photo',CvManager],['sections','Section details',SectionEditor],['files','Project files',FilesManager],['recommendations','Recommendations',RecommendationsManager]];
 export default function Dashboard(){
  const [tab,setTab]=useState('intro');
  useEffect(()=>{const name=new URLSearchParams(window.location.search).get('tab');if(TABS.some(t=>t[0]===name))setTab(name);},[]);

@@ -7,6 +7,7 @@ const MediaContext = createContext({
   drawings: [],
   projectCovers: {},
   projectVideos: {},
+  projectDrawings: [],
   cv: null,
   cvAr: null,
   refreshMedia: async () => {},
@@ -41,6 +42,7 @@ export function MediaProvider({ children }) {
       cvAr: items.find(item => item.kind === 'cv_ar') ?? cvAr,
       profilePhoto: items.find(item => item.kind === 'profile_photo') ?? null,
       projectFiles: items.filter(item => item.kind === 'project_file'),
+      projectDrawings: items.filter((item) => item.kind === 'project_drawing' && item.slug).sort((a, b) => (a.order || 0) - (b.order || 0)),
       drawings: items.filter((item) => item.kind === "drawing"),
       projectCovers: items.reduce((map, item) => {
         if (item.kind === "project_cover" && item.slug) map[item.slug] = item;
