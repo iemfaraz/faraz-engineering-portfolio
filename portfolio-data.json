@@ -282,16 +282,6 @@
       "created_date": "2026-10-31T17:54:47.212Z"
     },
     {
-      "kind": "project_video",
-      "title": "Padel Hall Lighting Design",
-      "url": "https://iemfaraz.github.io/faraz-engineering-portfolio/uploads/9834425d-b3aa-4864-aef1-e45dc6a281fe.mp4",
-      "slug": "padel-hall-lighting",
-      "order": 9,
-      "id": "b182eef3-11ab-45d7-9df6-9b75aaf26144",
-      "entity": "MediaItem",
-      "created_date": "2026-10-31T18:10:54.831Z"
-    },
-    {
       "entity": "MediaItem",
       "kind": "project_cover",
       "title": "Padel Hall Lighting Design",
@@ -601,13 +591,13 @@
     }
   ],
   "translation": {
-    "status": "complete",
+    "status": "queued",
     "engine": "Argos Translate en-ar (local neural model)",
     "cv_source_url": "https://iemfaraz.github.io/faraz-engineering-portfolio/uploads/76a9d33f-1143-4c6e-adb7-f18edf69bd91.pdf",
     "cv_media_id": "ba0bf72e-b5c4-5fda-ac69-0073caec951e",
     "cv_version_id": "0f1dbe61-6c50-5739-a346-fcfa06e1daac",
     "updated_at": "2026-12-06T17:26:06.376934+00:00",
-    "requested_at": "2026-12-06T17:24:31.209Z"
+    "requested_at": "2026-12-06T17:53:25.086Z"
   },
   "localization": {
     "ar": {
