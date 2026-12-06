@@ -396,6 +396,17 @@
       "id": "356c617b-768f-4dba-b47c-56b9b091b5f6",
       "entity": "MediaItem",
       "created_date": "2026-12-06T17:53:39.519Z"
+    },
+    {
+      "kind": "project_drawing",
+      "title": "Padel  Court Hall lighting design",
+      "note": "",
+      "url": "https://iemfaraz.github.io/faraz-engineering-portfolio/uploads/c1147aa4-3532-4034-aaee-47d7a8f1cc37.pdf",
+      "slug": "padel-hall-lighting",
+      "order": 0,
+      "id": "6003c011-aa0b-4236-a8a6-4e3d785797f2",
+      "entity": "MediaItem",
+      "created_date": "2026-12-06T18:22:44.836Z"
     }
   ],
   "files": [
@@ -606,16 +617,24 @@
       "mime": "video/mp4",
       "size": 10578850,
       "created_at": "2026-12-06T17:53:37.656Z"
+    },
+    {
+      "id": "c1147aa4-3532-4034-aaee-47d7a8f1cc37.pdf",
+      "path": "uploads/c1147aa4-3532-4034-aaee-47d7a8f1cc37.pdf",
+      "name": "pedel court dwg.pdf",
+      "mime": "application/pdf",
+      "size": 153727,
+      "created_at": "2026-12-06T18:22:43.214Z"
     }
   ],
   "translation": {
-    "status": "complete",
+    "status": "queued",
     "engine": "Argos Translate en-ar (local neural model)",
     "cv_source_url": "https://iemfaraz.github.io/faraz-engineering-portfolio/uploads/76a9d33f-1143-4c6e-adb7-f18edf69bd91.pdf",
     "cv_media_id": "ba0bf72e-b5c4-5fda-ac69-0073caec951e",
     "cv_version_id": "0f1dbe61-6c50-5739-a346-fcfa06e1daac",
     "updated_at": "2026-12-06T17:55:27.263601+00:00",
-    "requested_at": "2026-12-06T17:53:39.519Z"
+    "requested_at": "2026-12-06T18:22:44.836Z"
   },
   "localization": {
     "ar": {
