@@ -628,12 +628,12 @@
     }
   ],
   "translation": {
-    "status": "queued",
+    "status": "complete",
     "engine": "Argos Translate en-ar (local neural model)",
     "cv_source_url": "https://iemfaraz.github.io/faraz-engineering-portfolio/uploads/76a9d33f-1143-4c6e-adb7-f18edf69bd91.pdf",
     "cv_media_id": "ba0bf72e-b5c4-5fda-ac69-0073caec951e",
     "cv_version_id": "0f1dbe61-6c50-5739-a346-fcfa06e1daac",
-    "updated_at": "2026-12-06T17:55:27.263601+00:00",
+    "updated_at": "2026-12-06T18:23:47.816788+00:00",
     "requested_at": "2026-12-06T18:22:44.836Z"
   },
   "localization": {
@@ -771,6 +771,10 @@
         },
         "356c617b-768f-4dba-b47c-56b9b091b5f6": {
           "title": "قاعة الطعام تصميم الإنارة",
+          "note": ""
+        },
+        "6003c011-aa0b-4236-a8a6-4e3d785797f2": {
+          "title": "قاعة المحكمة تصميم الإنارة",
           "note": ""
         }
       },
