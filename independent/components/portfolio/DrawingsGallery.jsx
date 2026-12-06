@@ -54,9 +54,17 @@ export default function DrawingsGallery({ items, label, openLabel, closeLabel = 
                     className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                 ) : (
-                  <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-foreground/60">
+                  <div className="relative flex h-full w-full flex-col items-center justify-center gap-2 text-foreground/60">
                     <FileText className="h-8 w-8" strokeWidth={1.2} />
                     <span className="font-mono text-[9.5px] uppercase tracking-[0.18em]">PDF</span>
+                    <iframe
+                      src={`${item.url}#toolbar=0&navpanes=0&scrollbar=0&view=Fit`}
+                      title={item.title || label}
+                      loading="lazy"
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 h-full w-full border-0 bg-white"
+                    />
                   </div>
                 )}
               </div>
