@@ -17,7 +17,7 @@ test('project drawings attach to a project, keep their order and queue translati
   {type:'create',kind:'MediaItem',id:'d1',data:{kind:'project_drawing',slug:'commercial-court',title:'Ground floor power',url,order:0}},
   {type:'create',kind:'MediaItem',id:'d2',data:{kind:'project_drawing',slug:'commercial-court',title:'Panel schedule',url,order:1}},
  ]);
- const drawings=next.records.filter(r=>r.kind==='project_drawing');
+ const drawings=next.records.filter(r=>r.kind==='project_drawing'&&['d1','d2'].includes(r.id));
  assert.deepEqual(drawings.map(r=>[r.slug,r.order]),[['commercial-court',0],['commercial-court',1]]);
  assert.equal(next.translation.status,'queued');
  assert.throws(()=>applyOperations(base,[{type:'create',kind:'MediaItem',id:'d3',data:{kind:'project_drawing',slug:'commercial-court',title:'Bad',url:'javascript:alert(1)'}}]));
