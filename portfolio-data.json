@@ -396,16 +396,6 @@
       "lang": "ar",
       "path": "hero.photoMeta.0.1",
       "value": "(فاراز) nawaz"
-    },
-    {
-      "kind": "drawing",
-      "title": "PEDEL COURT",
-      "note": "",
-      "url": "https://iemfaraz.github.io/faraz-engineering-portfolio/uploads/70f87f3e-0103-49b4-84fb-b33cb6bafab0.pdf",
-      "order": 0,
-      "id": "0a4c213d-efb0-4f23-b614-b996382c92a6",
-      "entity": "MediaItem",
-      "created_date": "2026-12-06T17:23:18.776Z"
     }
   ],
   "files": [
@@ -593,7 +583,7 @@
     "cv_media_id": "ba0bf72e-b5c4-5fda-ac69-0073caec951e",
     "cv_version_id": "0f1dbe61-6c50-5739-a346-fcfa06e1daac",
     "updated_at": "2026-11-01T12:53:41.743937+00:00",
-    "requested_at": "2026-12-06T17:23:18.776Z"
+    "requested_at": "2026-12-06T17:24:31.209Z"
   },
   "localization": {
     "ar": {
