@@ -1,0 +1,643 @@
+From b52db043186b53c516234f91e6f8a07de8c7ecde Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 6 Dec 2026 20:18:20 +0300
+Subject: [PATCH] Add per-project drawings: dashboard tab and drawings gallery
+ on project pages
+
+---
+ base44/entities/MediaItem.jsonc               |   3 +-
+ independent/app/admin/[tab]/page.jsx          |   2 +-
+ independent/backend/validation.js             |   2 +-
+ independent/components/Dashboard.jsx          |   3 +-
+ independent/components/ProjectDetail.jsx      |  11 +-
+ .../admin/ProjectDrawingsManager.jsx          | 239 ++++++++++++++++++
+ .../components/portfolio/DrawingsGallery.jsx  | 177 +++++++++++++
+ .../components/portfolio/MediaProvider.jsx    |   2 +
+ pages-site/src/GithubDashboard.jsx            |   3 +-
+ pages-site/src/MediaProvider.jsx              |   2 +-
+ pages-site/tests/github.test.js               |  12 +
+ pages-site/translate_portfolio.py             |   2 +-
+ 12 files changed, 450 insertions(+), 8 deletions(-)
+ create mode 100644 independent/components/admin/ProjectDrawingsManager.jsx
+ create mode 100644 independent/components/portfolio/DrawingsGallery.jsx
+
+diff --git a/base44/entities/MediaItem.jsonc b/base44/entities/MediaItem.jsonc
+index 117918c..c042250 100644
+--- a/base44/entities/MediaItem.jsonc
++++ b/base44/entities/MediaItem.jsonc
+@@ -11,6 +11,7 @@
+         "drawing_cover",
+         "project_cover",
+         "project_video",
++        "project_drawing",
+         "cv"
+       ],
+       "default": "drawing",
+@@ -18,7 +19,7 @@
+     },
+     "slug": {
+       "type": "string",
+-      "description": "Project slug this file belongs to (project covers and videos)"
++      "description": "Project slug this file belongs to (project covers, videos and drawings)"
+     },
+     "title": {
+       "type": "string",
+diff --git a/independent/app/admin/[tab]/page.jsx b/independent/app/admin/[tab]/page.jsx
+index 7fc8e22..4a2bf89 100644
+--- a/independent/app/admin/[tab]/page.jsx
++++ b/independent/app/admin/[tab]/page.jsx
+@@ -1,2 +1,2 @@
+ import {redirect} from 'next/navigation';
+-export default async function Page({params}){const {tab}=await params;const tabs=['projects','covers','videos','drawings','cv','sections','files','recommendations'];redirect('/admin?tab='+(tabs.includes(tab)?tab:'intro'));}
++export default async function Page({params}){const {tab}=await params;const tabs=['projects','covers','videos','drawings','project-drawings','cv','sections','files','recommendations'];redirect('/admin?tab='+(tabs.includes(tab)?tab:'intro'));}
+diff --git a/independent/backend/validation.js b/independent/backend/validation.js
+index ae27846..088be05 100644
+--- a/independent/backend/validation.js
++++ b/independent/backend/validation.js
+@@ -7,7 +7,7 @@ const safeUrl=z.string().max(1200).refine(value=>{
+ },'Use an HTTPS URL or an uploaded file.');
+ export const schemas={
+  Project:z.object({slug:z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120),order:z.coerce.number().int().min(0).max(10000).default(0),cat:z.string().max(40).default('gov'),title_en:z.string().trim().min(1).max(200),title_ar:short,summary_en:long,summary_ar:long,tags:short,engagement:short,office:short,period:short,disciplines:long,standards:long,scope_en:long,scope_ar:long}).strict(),
+- MediaItem:z.object({kind:z.enum(['intro_video','drawing_cover','drawing','project_cover','project_video','cv','project_file','cv_ar','profile_photo']),title:short,note:z.string().max(2000).optional(),url:safeUrl,slug:z.string().max(120).optional(),order:z.coerce.number().int().min(0).max(10000).default(0)}).strict(),
++ MediaItem:z.object({kind:z.enum(['intro_video','drawing_cover','drawing','project_cover','project_video','project_drawing','cv','project_file','cv_ar','profile_photo']),title:short,note:z.string().max(2000).optional(),url:safeUrl,slug:z.string().max(120).optional(),order:z.coerce.number().int().min(0).max(10000).default(0)}).strict(),
+  TextOverride:z.object({path:z.string().min(1).max(200).refine(s=>!s.split('.').some(p=>['__proto__','constructor','prototype'].includes(p))),lang:z.enum(['en','ar']),value:z.string().max(10000)}).strict(),
+  CvVersion:z.object({source_title:short,content:z.string().max(60000).refine(s=>{try{const p=JSON.parse(s);return typeof p.name==='string'&&Array.isArray(p.sections)&&p.sections.every(x=>typeof x.heading==='string'&&Array.isArray(x.lines)&&x.lines.every(l=>typeof l==='string'));}catch{return false;}},'Enter valid CV JSON with name and sections.'),translated_at:z.string().max(80).optional()}).strict(),
+  Recommendation:z.object({name:z.string().trim().min(1).max(80),job_title:z.string().max(80).default(''),company:z.string().max(80).default(''),relation:z.string().max(80).default(''),message:z.string().trim().min(10).max(700),status:z.enum(['pending','approved','rejected']).default('pending')}).strict(),
+diff --git a/independent/components/Dashboard.jsx b/independent/components/Dashboard.jsx
+index 6a02db8..d84c4ee 100644
+--- a/independent/components/Dashboard.jsx
++++ b/independent/components/Dashboard.jsx
+@@ -6,11 +6,12 @@ import ProjectsManager from './admin/ProjectsManager';
+ import ProjectCoversManager from './admin/ProjectCoversManager';
+ import ProjectVideosManager from './admin/ProjectVideosManager';
+ import DrawingsManager from './admin/DrawingsManager';
++import ProjectDrawingsManager from './admin/ProjectDrawingsManager';
+ import CvManager from './admin/CvManager';
+ import SectionEditor from './admin/SectionEditor';
+ import FilesManager from './admin/FilesManager';
+ import RecommendationsManager from './admin/RecommendationsManager';
+-const TABS=[['intro','Intro video',VideoManager],['projects','Projects',ProjectsManager],['covers','Project covers',ProjectCoversManager],['videos','Project videos',ProjectVideosManager],['drawings','Drawings',DrawingsManager],['cv','CV & profile photo',CvManager],['sections','Section details',SectionEditor],['files','Project files',FilesManager],['recommendations','Recommendations',RecommendationsManager]];
++const TABS=[['intro','Intro video',VideoManager],['projects','Projects',ProjectsManager],['covers','Project covers',ProjectCoversManager],['videos','Project videos',ProjectVideosManager],['drawings','Drawings',DrawingsManager],['project-drawings','Project drawings',ProjectDrawingsManager],['cv','CV & profile photo',CvManager],['sections','Section details',SectionEditor],['files','Project files',FilesManager],['recommendations','Recommendations',RecommendationsManager]];
+ export default function Dashboard(){
+  const [tab,setTab]=useState('intro');
+  useEffect(()=>{const name=new URLSearchParams(window.location.search).get('tab');if(TABS.some(t=>t[0]===name))setTab(name);},[]);
+diff --git a/independent/components/ProjectDetail.jsx b/independent/components/ProjectDetail.jsx
+index 8fd740a..e199ab4 100644
+--- a/independent/components/ProjectDetail.jsx
++++ b/independent/components/ProjectDetail.jsx
+@@ -7,6 +7,7 @@ import Contact from "@/components/portfolio/Contact";
+ import Reveal from "@/components/portfolio/Reveal";
+ import ProjectPlate from "@/components/portfolio/ProjectPlate";
+ import ProjectVideoCard from "@/components/portfolio/ProjectVideoCard";
++import DrawingsGallery from "@/components/portfolio/DrawingsGallery";
+ import { useLang } from "@/components/portfolio/LanguageProvider";
+ import { useMedia } from "@/components/portfolio/MediaProvider";
+ import { useProjects } from "@/components/portfolio/ProjectsProvider";
+@@ -16,7 +17,7 @@ const EASE = [0.16, 1, 0.3, 1];
+ 
+ export default function ProjectDetail({ slug }) {
+   const { c, isRtl } = useLang();
+-  const { projectCovers, projectVideos, projectFiles = [] } = useMedia();
++  const { projectCovers, projectVideos, projectFiles = [], projectDrawings = [] } = useMedia();
+   const items = useProjects().items;
+   const index = items.findIndex((item) => item.slug === slug);
+   const project = items[index];
+@@ -48,6 +49,7 @@ export default function ProjectDetail({ slug }) {
+     [facts.standards, project.standards.join(" · ")],
+   ];
+   const files = projectFiles.filter((f) => f.slug === slug);
++  const drawings = projectDrawings.filter((d) => d.slug === slug);
+ 
+   return (
+     <>
+@@ -83,6 +85,13 @@ export default function ProjectDetail({ slug }) {
+                     </span>
+                   ))}
+                 </div>
++                <DrawingsGallery
++                  items={drawings}
++                  label={isRtl ? "المخططات" : "Drawings"}
++                  openLabel={isRtl ? "فتح" : "Open"}
++                  closeLabel={isRtl ? "إغلاق" : "Close"}
++                  isRtl={isRtl}
++                />
+               </motion.div>
+ 
+               <motion.div
+diff --git a/independent/components/admin/ProjectDrawingsManager.jsx b/independent/components/admin/ProjectDrawingsManager.jsx
+new file mode 100644
+index 0000000..722875f
+--- /dev/null
++++ b/independent/components/admin/ProjectDrawingsManager.jsx
+@@ -0,0 +1,239 @@
++import { useMemo, useRef, useState } from "react";
++import { ArrowDown, ArrowUp, FileText } from "lucide-react";
++import { toast } from "sonner";
++import { portfolioApi as base44 } from "@/lib/portfolio-api";
++import { useMedia } from "@/components/portfolio/MediaProvider";
++import { useProjects } from "@/components/portfolio/ProjectsProvider";
++
++const isImage = (url) => /\.(jpe?g|png|webp)(\?|#|$)/i.test(url ?? "");
++const stripExtension = (name) => name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
++
++export default function ProjectDrawingsManager() {
++  const { items } = useProjects();
++  const { projectDrawings = [], refreshMedia } = useMedia();
++  const inputRef = useRef(null);
++  const [slug, setSlug] = useState("");
++  const [title, setTitle] = useState("");
++  const [note, setNote] = useState("");
++  const [busy, setBusy] = useState(false);
++
++  const selected = slug || items[0]?.slug || "";
++  const byProject = useMemo(() => {
++    const map = {};
++    for (const drawing of projectDrawings) (map[drawing.slug] ||= []).push(drawing);
++    return map;
++  }, [projectDrawings]);
++  const project = items.find((item) => item.slug === selected);
++  const current = byProject[selected] ?? [];
++
++  async function handleSubmit(event) {
++    event.preventDefault();
++    const files = Array.from(inputRef.current?.files ?? []);
++    if (!selected || files.length === 0) {
++      toast.error("Choose a project and at least one drawing file.");
++      return;
++    }
++    if (files.length === 1 && !title.trim()) {
++      toast.error("Add a title for the drawing.");
++      return;
++    }
++    setBusy(true);
++    try {
++      // Stage every file first, then create all records in the same tick so they save as one GitHub commit.
++      const uploaded = await Promise.all(files.map((file) => base44.integrations.Core.UploadPublicFile({ file })));
++      const start = current.reduce((max, item) => Math.max(max, (item.order ?? 0) + 1), 0);
++      await Promise.all(
++        uploaded.map(({ file_url }, index) =>
++          base44.entities.MediaItem.create({
++            kind: "project_drawing",
++            slug: selected,
++            title: files.length === 1 ? title.trim() : stripExtension(files[index].name) || `Drawing ${index + 1}`,
++            note: note.trim(),
++            url: file_url,
++            order: start + index,
++          }),
++        ),
++      );
++      await refreshMedia();
++      setTitle("");
++      setNote("");
++      if (inputRef.current) inputRef.current.value = "";
++      toast.success(files.length === 1 ? "Drawing added to the project" : `${files.length} drawings added to the project`);
++    } catch (error) {
++      toast.error(error?.message ?? "That upload did not go through.");
++    } finally {
++      setBusy(false);
++    }
++  }
++
++  async function handleRemove(item) {
++    if (!window.confirm(`Remove “${item.title}” from this project?`)) return;
++    setBusy(true);
++    try {
++      await base44.entities.MediaItem.delete(item.id);
++      await refreshMedia();
++      toast.success("Drawing removed");
++    } catch (error) {
++      toast.error(error?.message ?? "That did not go through.");
++    } finally {
++      setBusy(false);
++    }
++  }
++
++  async function handleMove(index, direction) {
++    const other = current[index + direction];
++    const item = current[index];
++    if (!other) return;
++    setBusy(true);
++    try {
++      // Give both rows distinct, swapped positions in one save.
++      const a = item.order ?? index;
++      const b = other.order ?? index + direction;
++      const [first, second] = a === b ? [index, index + direction] : [a, b];
++      await Promise.all([
++        base44.entities.MediaItem.update(item.id, { order: second }),
++        base44.entities.MediaItem.update(other.id, { order: first }),
++      ]);
++      await refreshMedia();
++    } catch (error) {
++      toast.error(error?.message ?? "That did not go through.");
++    } finally {
++      setBusy(false);
++    }
++  }
++
++  const field =
++    "w-full border border-input bg-background px-3 py-2.5 text-sm outline-none transition-colors focus:border-foreground";
++
++  return (
++    <div className="max-w-4xl">
++      <h1 className="display text-[clamp(1.9rem,4vw,2.8rem)]">Drawings for each project</h1>
++      <p className="mt-4 max-w-[60ch] text-[15px] leading-relaxed text-muted-foreground">
++        Pick a project and upload its drawings (PDF, JPG, PNG or WebP). They appear on that project's page, under its
++        tags — images open in a viewer and PDFs open in a new tab.
++      </p>
++
++      <form onSubmit={handleSubmit} className="mt-8 grid gap-4 border border-border bg-card p-5 md:grid-cols-2">
++        <label className="block md:col-span-2">
++          <span className="micro">Project</span>
++          <select value={selected} onChange={(event) => setSlug(event.target.value)} className={`mt-2 ${field}`}>
++            {items.map((item) => (
++              <option key={item.slug} value={item.slug}>
++                {item.no} — {item.title}
++                {byProject[item.slug]?.length ? ` (${byProject[item.slug].length})` : ""}
++              </option>
++            ))}
++          </select>
++        </label>
++        <label className="block">
++          <span className="micro">Title (optional for several files)</span>
++          <input
++            value={title}
++            onChange={(event) => setTitle(event.target.value)}
++            maxLength={90}
++            placeholder="Ground floor power layout"
++            className={`mt-2 ${field}`}
++          />
++        </label>
++        <label className="block">
++          <span className="micro">Note (optional)</span>
++          <input
++            value={note}
++            onChange={(event) => setNote(event.target.value)}
++            maxLength={140}
++            placeholder="Issued for construction · SBC"
++            className={`mt-2 ${field}`}
++          />
++        </label>
++        <label className="block md:col-span-2">
++          <span className="micro">Files</span>
++          <input
++            ref={inputRef}
++            type="file"
++            multiple
++            accept=".pdf,image/jpeg,image/png,image/webp"
++            className="mt-2 block w-full font-mono text-[11px] file:me-3 file:border-0 file:bg-foreground file:px-3 file:py-2 file:font-mono file:text-[10px] file:uppercase file:tracking-[0.14em] file:text-background"
++          />
++          <span className="mt-2 block text-[12px] text-muted-foreground">
++            You can select several files at once; each uses its file name as the title. Up to 25 MB per file.
++          </span>
++        </label>
++        <div className="md:col-span-2">
++          <button type="submit" disabled={busy || !selected} className="btn-solid disabled:opacity-60">
++            {busy ? "Saving…" : "Add to project"}
++          </button>
++        </div>
++      </form>
++
++      <p className="mt-3 text-[12.5px] leading-relaxed text-muted-foreground">
++        Uploaded files are stored publicly — anyone with the link can open them. Removing a drawing here takes it off the
++        project page; the unused file can then be deleted from the Project files tab.
++      </p>
++
++      <div className="mt-10 border border-border bg-card">
++        <div className="border-b border-border px-5 py-3">
++          <span className="micro">
++            {project ? `${project.title} · ${current.length}` : "No project selected"}
++          </span>
++        </div>
++        {current.length === 0 ? (
++          <p className="px-5 py-6 text-sm text-muted-foreground">No drawings on this project yet.</p>
++        ) : (
++          <ul>
++            {current.map((item, index) => (
++              <li key={item.id} className="flex items-center gap-4 border-b border-border px-5 py-4 last:border-b-0">
++                <div className="grid h-14 w-20 flex-none place-items-center overflow-hidden border border-border bg-background">
++                  {isImage(item.url) ? (
++                    <img src={item.url} alt="" loading="lazy" className="h-full w-full object-contain" />
++                  ) : (
++                    <FileText className="h-5 w-5 text-muted-foreground" strokeWidth={1.4} />
++                  )}
++                </div>
++                <div className="min-w-0 flex-1">
++                  <div className="truncate text-[15px]">{item.title}</div>
++                  {item.note ? <div className="truncate text-[12.5px] text-muted-foreground">{item.note}</div> : null}
++                </div>
++                <div className="flex flex-none items-center gap-1">
++                  <button
++                    type="button"
++                    aria-label="Move earlier"
++                    disabled={busy || index === 0}
++                    onClick={() => handleMove(index, -1)}
++                    className="grid h-8 w-8 place-items-center border border-border text-muted-foreground hover:text-foreground disabled:opacity-30"
++                  >
++                    <ArrowUp className="h-3.5 w-3.5" />
++                  </button>
++                  <button
++                    type="button"
++                    aria-label="Move later"
++                    disabled={busy || index === current.length - 1}
++                    onClick={() => handleMove(index, 1)}
++                    className="grid h-8 w-8 place-items-center border border-border text-muted-foreground hover:text-foreground disabled:opacity-30"
++                  >
++                    <ArrowDown className="h-3.5 w-3.5" />
++                  </button>
++                </div>
++                <a
++                  href={item.url}
++                  target="_blank"
++                  rel="noopener noreferrer"
++                  className="font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground"
++                >
++                  Open
++                </a>
++                <button
++                  type="button"
++                  onClick={() => handleRemove(item)}
++                  disabled={busy}
++                  className="font-mono text-[10px] uppercase tracking-[0.14em] text-destructive hover:underline disabled:opacity-50"
++                >
++                  Remove
++                </button>
++              </li>
++            ))}
++          </ul>
++        )}
++      </div>
++    </div>
++  );
++}
+diff --git a/independent/components/portfolio/DrawingsGallery.jsx b/independent/components/portfolio/DrawingsGallery.jsx
+new file mode 100644
+index 0000000..ed1fdf1
+--- /dev/null
++++ b/independent/components/portfolio/DrawingsGallery.jsx
+@@ -0,0 +1,177 @@
++import { useCallback, useEffect, useState } from "react";
++import { ArrowLeft, ArrowRight, ArrowUpRight, FileText, X } from "lucide-react";
++
++const isImage = (url) => /\.(jpe?g|png|webp)(\?|#|$)/i.test(url ?? "");
++
++export default function DrawingsGallery({ items, label, openLabel, closeLabel = "Close", isRtl = false }) {
++  const [active, setActive] = useState(-1);
++  const images = items.filter((item) => isImage(item.url));
++  const current = active >= 0 ? images[active] : null;
++
++  const step = useCallback(
++    (direction) => setActive((value) => (value < 0 ? value : (value + direction + images.length) % images.length)),
++    [images.length],
++  );
++
++  useEffect(() => {
++    if (!current) return undefined;
++    const onKey = (event) => {
++      if (event.key === "Escape") setActive(-1);
++      else if (event.key === "ArrowRight") step(isRtl ? -1 : 1);
++      else if (event.key === "ArrowLeft") step(isRtl ? 1 : -1);
++    };
++    const overflow = document.body.style.overflow;
++    document.body.style.overflow = "hidden";
++    window.addEventListener("keydown", onKey);
++    return () => {
++      document.body.style.overflow = overflow;
++      window.removeEventListener("keydown", onKey);
++    };
++  }, [current, step, isRtl]);
++
++  if (items.length === 0) return null;
++
++  return (
++    <div className="mt-10">
++      <div className="inline-flex items-center gap-2.5 micro">
++        <span className="h-1.5 w-1.5 rounded-full bg-primary" />
++        <span>
++          {label} · {String(items.length).padStart(2, "0")}
++        </span>
++      </div>
++
++      <ul className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
++        {items.map((item) => {
++          const image = isImage(item.url);
++          const body = (
++            <>
++              <div className="relative aspect-[4/3] overflow-hidden border-b border-border bg-background">
++                {image ? (
++                  <img
++                    src={item.url}
++                    alt={item.title || label}
++                    loading="lazy"
++                    className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
++                  />
++                ) : (
++                  <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-foreground/60">
++                    <FileText className="h-8 w-8" strokeWidth={1.2} />
++                    <span className="font-mono text-[9.5px] uppercase tracking-[0.18em]">PDF</span>
++                  </div>
++                )}
++              </div>
++              <div className="flex items-start justify-between gap-2 p-3 text-start">
++                <span className="min-w-0">
++                  <span className="block truncate text-[13px] font-medium leading-snug transition-colors group-hover:text-primary">
++                    {item.title || label}
++                  </span>
++                  {item.note ? (
++                    <span className="mt-0.5 block truncate text-[11.5px] text-muted-foreground">{item.note}</span>
++                  ) : null}
++                </span>
++                {image ? null : (
++                  <ArrowUpRight className="mt-0.5 h-3.5 w-3.5 flex-none text-muted-foreground rtl:-scale-x-100" />
++                )}
++              </div>
++            </>
++          );
++          const cardClass = "group block w-full overflow-hidden border border-border bg-card transition-colors hover:border-primary/60";
++          return (
++            <li key={item.id}>
++              {image ? (
++                <button
++                  type="button"
++                  className={cardClass}
++                  aria-label={`${openLabel}: ${item.title || label}`}
++                  onClick={() => setActive(images.findIndex((entry) => entry.id === item.id))}
++                >
++                  {body}
++                </button>
++              ) : (
++                <a className={cardClass} href={item.url} target="_blank" rel="noopener noreferrer">
++                  {body}
++                </a>
++              )}
++            </li>
++          );
++        })}
++      </ul>
++
++      {current ? (
++        <div
++          role="dialog"
++          aria-modal="true"
++          aria-label={current.title || label}
++          data-lenis-prevent
++          className="fixed inset-0 z-[100] flex flex-col bg-black/90 p-4 md:p-8"
++          onClick={() => setActive(-1)}
++        >
++          <div className="flex items-center justify-between gap-4 text-white" onClick={(event) => event.stopPropagation()}>
++            <div className="min-w-0">
++              <div className="truncate font-display text-[15px] font-semibold">{current.title}</div>
++              {current.note ? <div className="truncate text-[12.5px] text-white/65">{current.note}</div> : null}
++            </div>
++            <div className="flex flex-none items-center gap-4">
++              <span className="font-mono text-[10px] tracking-[0.14em] text-white/65">
++                {active + 1} / {images.length}
++              </span>
++              <a
++                href={current.url}
++                target="_blank"
++                rel="noopener noreferrer"
++                className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.14em] text-white/80 hover:text-white"
++              >
++                {openLabel}
++                <ArrowUpRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
++              </a>
++              <button
++                type="button"
++                autoFocus
++                aria-label={closeLabel}
++                onClick={() => setActive(-1)}
++                className="grid h-9 w-9 place-items-center border border-white/30 text-white hover:bg-white hover:text-black"
++              >
++                <X className="h-4 w-4" />
++              </button>
++            </div>
++          </div>
++
++          <div className="relative mt-4 flex min-h-0 flex-1 items-center justify-center">
++            <img
++              src={current.url}
++              alt={current.title || label}
++              className="max-h-full max-w-full bg-white object-contain"
++              onClick={(event) => event.stopPropagation()}
++            />
++            {images.length > 1 ? (
++              <>
++                <button
++                  type="button"
++                  aria-label="Previous drawing"
++                  onClick={(event) => {
++                    event.stopPropagation();
++                    step(-1);
++                  }}
++                  className="absolute start-0 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center border border-white/30 bg-black/50 text-white hover:bg-white hover:text-black"
++                >
++                  <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
++                </button>
++                <button
++                  type="button"
++                  aria-label="Next drawing"
++                  onClick={(event) => {
++                    event.stopPropagation();
++                    step(1);
++                  }}
++                  className="absolute end-0 top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center border border-white/30 bg-black/50 text-white hover:bg-white hover:text-black"
++                >
++                  <ArrowRight className="h-4 w-4 rtl:rotate-180" />
++                </button>
++              </>
++            ) : null}
++          </div>
++        </div>
++      ) : null}
++    </div>
++  );
++}
+diff --git a/independent/components/portfolio/MediaProvider.jsx b/independent/components/portfolio/MediaProvider.jsx
+index 1245610..8cbd9b6 100644
+--- a/independent/components/portfolio/MediaProvider.jsx
++++ b/independent/components/portfolio/MediaProvider.jsx
+@@ -7,6 +7,7 @@ const MediaContext = createContext({
+   drawings: [],
+   projectCovers: {},
+   projectVideos: {},
++  projectDrawings: [],
+   cv: null,
+   cvAr: null,
+   refreshMedia: async () => {},
+@@ -41,6 +42,7 @@ export function MediaProvider({ children }) {
+       cvAr: items.find(item => item.kind === 'cv_ar') ?? cvAr,
+       profilePhoto: items.find(item => item.kind === 'profile_photo') ?? null,
+       projectFiles: items.filter(item => item.kind === 'project_file'),
++      projectDrawings: items.filter((item) => item.kind === 'project_drawing' && item.slug).sort((a, b) => (a.order || 0) - (b.order || 0)),
+       drawings: items.filter((item) => item.kind === "drawing"),
+       projectCovers: items.reduce((map, item) => {
+         if (item.kind === "project_cover" && item.slug) map[item.slug] = item;
+diff --git a/pages-site/src/GithubDashboard.jsx b/pages-site/src/GithubDashboard.jsx
+index 1d03bbb..1dcb065 100644
+--- a/pages-site/src/GithubDashboard.jsx
++++ b/pages-site/src/GithubDashboard.jsx
+@@ -8,13 +8,14 @@ import ProjectsManager from '@/components/admin/ProjectsManager';
+ import ProjectCoversManager from '@/components/admin/ProjectCoversManager';
+ import ProjectVideosManager from '@/components/admin/ProjectVideosManager';
+ import DrawingsManager from '@/components/admin/DrawingsManager';
++import ProjectDrawingsManager from '@/components/admin/ProjectDrawingsManager';
+ import CvManager from './GithubCvManager';
+ import GithubTranslation from './GithubTranslation';
+ import GithubAssistant from './GithubAssistant';
+ import SectionEditor from '@/components/admin/SectionEditor';
+ import GithubFiles from './GithubFiles';
+ import GithubRecommendations from './GithubRecommendations';
+-const TABS=[['assistant','AI assistant',GithubAssistant],['intro','Intro video',VideoManager],['projects','Projects',ProjectsManager],['covers','Project covers',ProjectCoversManager],['videos','Project videos',ProjectVideosManager],['drawings','Drawings',DrawingsManager],['cv','CV & profile photo',CvManager],['sections','Section details',SectionEditor],['translation','AI translation',GithubTranslation],['files','Project files',GithubFiles],['recommendations','Recommendations',GithubRecommendations]];
++const TABS=[['assistant','AI assistant',GithubAssistant],['intro','Intro video',VideoManager],['projects','Projects',ProjectsManager],['covers','Project covers',ProjectCoversManager],['videos','Project videos',ProjectVideosManager],['drawings','Drawings',DrawingsManager],['project-drawings','Project drawings',ProjectDrawingsManager],['cv','CV & profile photo',CvManager],['sections','Section details',SectionEditor],['translation','AI translation',GithubTranslation],['files','Project files',GithubFiles],['recommendations','Recommendations',GithubRecommendations]];
+ export function dashboardTab(hash,connected){const value=hash.split('/')[2];return value==='connection'||TABS.some(t=>t[0]===value)?value:connected?'assistant':'connection';}
+ export default function GithubDashboard(){
+  const {snapshot}=useLiveContent();
+diff --git a/pages-site/src/MediaProvider.jsx b/pages-site/src/MediaProvider.jsx
+index 13b824e..16992d5 100644
+--- a/pages-site/src/MediaProvider.jsx
++++ b/pages-site/src/MediaProvider.jsx
+@@ -14,5 +14,5 @@ export function useMedia(){
+  const arabic=find('cv_ar');
+  const version=(snapshot?.records||[]).find(r=>r.entity==='CvVersion');
+  const cvAr=arabic&&!(stale&&arabic.id===translation.cv_media_id)?arabic:version&&!(stale&&version.id===translation.cv_version_id)?version:null;
+- return {refreshMedia:async()=>{},introVideo:find('intro_video')||(snapshot?.initialized?null:{url:base+'assets/Faraz_Nawaz_Intro_Video.mp4',title:'Meet Faraz Nawaz'}),sheetCover:find('drawing_cover'),drawings:media.filter(r=>r.kind==='drawing'),projectCovers:map('project_cover'),projectVideos:map('project_video'),projectFiles:media.filter(r=>r.kind==='project_file'),profilePhoto:find('profile_photo'),cv,cvAr};
++ return {refreshMedia:async()=>{},introVideo:find('intro_video')||(snapshot?.initialized?null:{url:base+'assets/Faraz_Nawaz_Intro_Video.mp4',title:'Meet Faraz Nawaz'}),sheetCover:find('drawing_cover'),drawings:media.filter(r=>r.kind==='drawing'),projectCovers:map('project_cover'),projectVideos:map('project_video'),projectFiles:media.filter(r=>r.kind==='project_file'),projectDrawings:media.filter(r=>r.kind==='project_drawing'&&r.slug).sort((a,b)=>(a.order||0)-(b.order||0)),profilePhoto:find('profile_photo'),cv,cvAr};
+ }
+diff --git a/pages-site/tests/github.test.js b/pages-site/tests/github.test.js
+index 344375e..6046ca5 100644
+--- a/pages-site/tests/github.test.js
++++ b/pages-site/tests/github.test.js
+@@ -10,6 +10,18 @@ test('reject unsafe links, duplicate project slugs and attached file removal',()
+  assert.throws(()=>applyOperations(snapshot,[{type:'create',kind:'MediaItem',id:'new',data:{kind:'cv',url:'javascript:alert(1)'}}]));
+  assert.throws(()=>applyOperations(snapshot,[{type:'removeFile',id:snapshot.files[0].id}]));
+ });
++test('project drawings attach to a project, keep their order and queue translation',()=>{
++ const url=PUBLIC_ORIGIN+'uploads/'+'0'.repeat(8)+'-0000-0000-0000-'+'0'.repeat(12)+'.png';
++ const base={...snapshot,translation:{status:'complete'}};
++ const next=applyOperations(base,[
++  {type:'create',kind:'MediaItem',id:'d1',data:{kind:'project_drawing',slug:'commercial-court',title:'Ground floor power',url,order:0}},
++  {type:'create',kind:'MediaItem',id:'d2',data:{kind:'project_drawing',slug:'commercial-court',title:'Panel schedule',url,order:1}},
++ ]);
++ const drawings=next.records.filter(r=>r.kind==='project_drawing');
++ assert.deepEqual(drawings.map(r=>[r.slug,r.order]),[['commercial-court',0],['commercial-court',1]]);
++ assert.equal(next.translation.status,'queued');
++ assert.throws(()=>applyOperations(base,[{type:'create',kind:'MediaItem',id:'d3',data:{kind:'project_drawing',slug:'commercial-court',title:'Bad',url:'javascript:alert(1)'}}]));
++});
+ test('reject private pending recommendations',()=>assert.throws(()=>applyOperations(snapshot,[{type:'create',kind:'Recommendation',id:'new',data:{name:'Example',message:'A recommendation for testing only',status:'pending'}}])));
+ test('English edits queue translation while Arabic corrections do not',()=>{
+  const project=snapshot.records.find(r=>r.entity==='Project');
+diff --git a/pages-site/translate_portfolio.py b/pages-site/translate_portfolio.py
+index 5be7ebe..ce5b016 100644
+--- a/pages-site/translate_portfolio.py
++++ b/pages-site/translate_portfolio.py
+@@ -260,7 +260,7 @@ def translate_snapshot(snapshot, state, root, engine, extract=extract_cv, render
+             elif field == 'title' and re.search(r'\.(pdf|mp4|webm|jpg|jpeg|png|webp)$', source, re.I):
+                 value = {'intro_video': 'الفيديو التعريفي', 'project_video': 'فيديو المشروع',
+                          'cv': 'السيرة الذاتية بالإنجليزية', 'cv_ar': 'السيرة الذاتية بالعربية',
+-                         'profile_photo': 'الصورة الشخصية', 'project_cover': 'صورة المشروع'}.get(row.get('kind'), 'ملف مرفق')
++                         'profile_photo': 'الصورة الشخصية', 'project_cover': 'صورة المشروع', 'project_drawing': 'مخطط المشروع'}.get(row.get('kind'), 'ملف مرفق')
+             else:
+                 value = translated(source, engine)
+             target[field] = value
+-- 
+2.43.0
