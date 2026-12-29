@@ -407,6 +407,15 @@
       "id": "6003c011-aa0b-4236-a8a6-4e3d785797f2",
       "entity": "MediaItem",
       "created_date": "2026-12-06T18:22:44.836Z"
+    },
+    {
+      "kind": "profile_photo",
+      "title": "541351cd-b0b4-4332-a104-a845a5c0350f.jpeg",
+      "url": "https://iemfaraz.github.io/faraz-engineering-portfolio/uploads/a254ec42-dbaa-4b40-bb03-fdece93e593d.jpg",
+      "order": 0,
+      "id": "1b979d16-0f32-4109-853a-467af9c13fe9",
+      "entity": "MediaItem",
+      "created_date": "2026-12-29T18:23:54.201Z"
     }
   ],
   "files": [
@@ -641,6 +650,14 @@
       "mime": "image/jpeg",
       "size": 88128,
       "created_at": "2026-12-29T18:22:43.227Z"
+    },
+    {
+      "id": "a254ec42-dbaa-4b40-bb03-fdece93e593d.jpg",
+      "path": "uploads/a254ec42-dbaa-4b40-bb03-fdece93e593d.jpg",
+      "name": "541351cd-b0b4-4332-a104-a845a5c0350f.jpeg",
+      "mime": "image/jpeg",
+      "size": 88128,
+      "created_at": "2026-12-29T18:23:52.861Z"
     }
   ],
   "translation": {
@@ -650,7 +667,7 @@
     "cv_media_id": "ba0bf72e-b5c4-5fda-ac69-0073caec951e",
     "cv_version_id": "0f1dbe61-6c50-5739-a346-fcfa06e1daac",
     "updated_at": "2026-12-06T18:23:47.816788+00:00",
-    "requested_at": "2026-12-29T18:23:46.606Z"
+    "requested_at": "2026-12-29T18:23:54.201Z"
   },
   "localization": {
     "ar": {
